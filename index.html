@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COIN RUNNER</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  background:radial-gradient(circle,#1a0033,#000);
+  color:#0ff;
+  font-family:Arial,sans-serif;
+  overflow:hidden;
+  text-align:center
+}
+#login{
+  height:100vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:25px
+}
+h1{
+  font-size:3.5rem;
+  background:linear-gradient(90deg,#0ff,#f0f);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  text-shadow:0 0 30px #0ff;
+  animation:glow 2s ease-in-out infinite alternate
+}
+@keyframes glow{
+  from{text-shadow:0 0 20px #0ff,0 0 30px #f0f}
+  to{text-shadow:0 0 40px #0ff,0 0 60px #f0f}
+}
+input,button{
+  padding:15px 30px;
+  font-size:20px;
+  background:#111;
+  color:#0ff;
+  border:2px solid #0ff;
+  border-radius:10px;
+  box-shadow:0 0 20px #0ff,inset 0 0 10px #0ff;
+  outline:none
+}
+button:active{
+  background:#0ff;
+  color:#000;
+  transform:scale(.95)
+}
+#err{color:#f0f;height:25px;text-shadow:0 0 15px #f0f}
+#gioco{
+  display:none;
+  height:100vh;
+  position:relative
+}
+#hud{
+  position:absolute;
+  top:20px;
+  width:100%;
+  font-size:2rem;
+  text-shadow:0 0 15px #0ff;
+  z-index:10
+}
+#player{
+  width:50px;
+  height:50px;
+  background:linear-gradient(45deg,#f0f,#0ff);
+  position:absolute;
+  bottom:60px;
+  left:100px;
+  border-radius:10px;
+  box-shadow:0 0 25px #f0f;
+  transition:bottom .15s ease-out
+}
+.moneta{
+  width:35px;
+  height:35px;
+  background:radial-gradient(circle,gold,#ff8c00);
+  position:absolute;
+  border-radius:50%;
+  box-shadow:0 0 20px gold;
+  animation:spin 1s linear infinite
+}
+@keyframes spin{to{transform:rotateY(360deg)}}
+#terra{
+  width:100%;
+  height:60px;
+  background:linear-gradient(90deg,#0ff,#f0f,#0ff);
+  position:absolute;
+  bottom:0;
+  box-shadow:0 0 30px #0ff;
+  animation:moveGround 3s linear infinite
+}
+@keyframes moveGround{
+  from{background-position:0 0}
+  to{background-position:200px 0}
+}
+</style>
+</head>
+<body>
+<div id="login">
+  <h1>COIN RUNNER</h1>
+  <input id="pass" type="password" placeholder="Password">
+  <button onclick="entra()">ENTRA</button>
+  <p id="err"></p>
+</div>
+<div id="gioco">
+  <div id="hud">MONETE: <span id="m">0</span></div>
+  <div id="player"></div>
+  <div id="terra"></div>
+</div>
+<script>
+let monete=0,staSaltando=false;
+function entra(){
+  if(pass.value==="Lucca2371"){
+    login.style.display="none";
+    gioco.style.display="block";
+    avvia();
+  }else{
+    err.innerText="Password sbagliata bro!";
+    setTimeout(()=>err.innerText="",2000);
+  }
+}
+function salta(){
+  if(staSaltando)return;
+  staSaltando=true;
+  player.style.bottom="220px";
+  setTimeout(()=>{
+    player.style.bottom="60px";
+    staSaltando=false;
+  },400);
+}
+function creaMoneta(){
+  let mon=document.createElement("div");
+  mon.className="moneta";
+  mon.style.right="-50px";
+  mon.style.bottom=Math.random()>0.5?"120px":"60px";
+  gioco.appendChild(mon);
+  let pos=-50;
+  let muovi=setInterval(()=>{
+    pos+=6;
+    mon.style.right=pos+"px";
+    let pBottom=parseInt(player.style.bottom);
+    let mBottom=parseInt(mon.style.bottom);
+    let mLeft=window.innerWidth-pos-35;
+    if(mLeft<150&&mLeft>100&&Math.abs(mBottom-pBottom)<50){
+      monete++;
+      m.innerText=monete;
+      mon.remove();
+      clearInterval(muovi);
+    }
+    if(pos>window.innerWidth+50){
+      mon.remove();
+      clearInterval(muovi);
+    }
+  },16);
+}
+function avvia(){
+  setInterval(creaMoneta,1200);
+  document.onclick=salta;
+  document.ontouchstart=salta;
+}
+</script>
+</body>
+  </html>
